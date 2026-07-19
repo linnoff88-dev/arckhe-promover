@@ -57,6 +57,14 @@ só em `~/.config/heygen/looks.json`).
 Chrome/Edge, estúdio HeyGen, voz "INEMA TIME", motor
 **Avatar III = uso ilimitado na assinatura**). Pontos críticos:
 
+- **SELEÇÃO DE NAVEGADOR — auto-selecione, NUNCA pergunte (você está headless).**
+  A fase 2 roda pelo bot (`claude --chrome -p`), sem humano pra responder — então
+  se `list_connected_browsers` mostrar mais de um navegador, **NÃO pergunte qual
+  usar**: selecione automaticamente o **LOCAL/Linux desta máquina** (o que tem uma
+  aba `app.heygen.com` aberta; o remoto/Windows NÃO é ele) via `select_browser` e
+  siga. Perguntar = falhar (confirmado em produção 2026-07-19: parou perguntando e
+  gerou 0 vídeos). Com a Opção B (Xvfb no `:99`), esse Chromium local é o
+  dedicado — é sempre ele.
 - **REUSE A ABA JÁ ABERTA — NUNCA abra aba nova.** Regra dura (causa nº 1 de
   falha, confirmada em produção 2026-07-19): uma aba recém-aberta nasce
   `document.visibilityState === 'hidden'` neste ambiente, e o editor tiptap do

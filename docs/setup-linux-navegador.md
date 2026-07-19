@@ -82,77 +82,67 @@ aba do HeyGen selecionada, a fase 2 automática funciona (foi assim que saiu o
 primeiro lote 11/11). Limitação: ainda depende de a janela estar em foco no
 momento em que digita — se outra janela roubar o foco, a aba vira `hidden`.
 
-### Opção B — Chromium dedicado em display virtual Xvfb (plano)
+### Opção B — Chromium dedicado em display virtual Xvfb ✔ VALIDADA (2026-07-19)
 
 A solução definitiva, que remove a dependência de manter janela em foco: um
-Chromium próprio num **display virtual Xvfb** (`:99`) com WM mínimo, uma janela
-única maximizada e uma aba só — sempre focada, sempre ativa, `visible` de forma
-confiável, isolado do desktop real. O bot aponta o `fase2Runner` pra esse display
-(`DISPLAY=:99`) e a extensão seleciona esse navegador (`select_browser`).
-Pareamento da extensão + login no HeyGen são feitos UMA vez nesse Chromium (via
-VNC temporário no `:99`).
+Chromium próprio num **display virtual Xvfb** (`:99`) com WM mínimo (openbox),
+janela única maximizada — sempre focada, `visibilityState === 'visible'` e
+`hasFocus() === true` comprovados, isolado do desktop real.
 
-**Estratégia:** rodar com a **A** agora (automático, mantendo a janela em foco);
-montar a **B** em seguida e, quando a B estiver validada, **desativar a A** (a B
-passa a ser o caminho automático, e a A vira só backup manual de emergência).
-Instalar Xvfb/WM/x11vnc exige `sudo` (feito pelo usuário).
+**Prova em produção (2026-07-19):** uma rodada real da fase 2 (`claude --chrome
+-p`, prompt idêntico ao do bot) gerou **11/11 vídeos** do assunto
+"o-ceo-da-anthropic" no HeyGen, confirmados pela API (`video.list`), **sem
+nenhum toque humano** — navegando o editor na MESMA aba, com o desktop fechado.
 
-### 7.1. Passo a passo da Opção B (Xvfb dedicado)
+**Estratégia atual:** a **B é o caminho automático oficial**. A A (janela do
+desktop em foco) vira só backup manual de emergência — a janela do desktop NÃO
+precisa mais ficar em foco pra fase 2 rodar.
 
-Legenda: 🧑 = o usuário roda · 🤖 = o agente monta · 👁️ = usuário faz via VNC (1 vez).
+### 7.1. Opção B em operação (como ficou montada — validada 2026-07-19)
 
-**0. Instalar (🧑, precisa de sudo):**
+**Peças:**
+
+| Peça | Onde |
+|---|---|
+| Service (sobe tudo, auto-start no boot) | `~/.config/systemd/user/stack99.service` → `~/stack99/stack99-run.sh` |
+| Scripts manuais (start/stop/check) | `~/stack99/stack99-{start,stop,check}.sh` |
+| Perfil do Chromium dedicado | `~/snap/chromium/common/chromium-xvfb` (CÓPIA do perfil do desktop) |
+| Espiar a tela | `x11vnc` já incluso — VNC viewer em `localhost:5900` (ex.: Remmina) |
+
+**Operar:**
 ```bash
-sudo apt install -y xvfb openbox x11vnc
-# chromium já está instalado (snap)
+systemctl --user status stack99      # está de pé?
+systemctl --user restart stack99     # reinicia a stack inteira (Xvfb+openbox+vnc+chromium)
+bash ~/stack99/stack99-check.sh      # processos + JANELA MAPEADA (o ponto que falhava)
 ```
 
-**1. Display virtual + WM mínimo (🤖):**
-```bash
-Xvfb :99 -screen 0 1920x1080x24 &
-DISPLAY=:99 openbox &
-```
+**Como a fase 2 usa:** o `fase2Runner` do inemaccvbot roda `claude --chrome -p`
+normal — a extensão do `:99` aparece como navegador conectado e o prompt manda
+auto-selecionar o local/Linux sem perguntar. Não precisa de `DISPLAY` no runner.
+O subagente resolve `hidden` sozinho dentro do `:99` (xdotool windowactivate)
+e trabalha os N vídeos numa aba só.
 
-**2. Chromium dedicado no :99 (🤖):**
-```bash
-DISPLAY=:99 chromium --user-data-dir="$HOME/.config/chromium-xvfb" \
-  --no-first-run --start-maximized &
-```
-Perfil separado (`chromium-xvfb`) pra não conflitar com o Chromium do desktop —
-os dois rodam ao mesmo tempo, em displays diferentes.
+**Lições que custaram caro (não repetir):**
+- **Chrome Web Store RECUSA instalar extensão em Chromium** ("Mude para o
+  Chrome"). A saída é **copiar o perfil inteiro do desktop** (com Chromium
+  fechado! copiar com ele aberto corrompe): extensão + pareamento + login do
+  HeyGen vêm juntos.
+- **`pkill -f`/`pgrep -f` com "chromium-xvfb" no padrão MATAM/CASAM o próprio
+  wrapper bash** (o cmdline do `bash -c` contém a string) — foi a causa da
+  "flakiness" de janela preta (o launcher morria no meio, exit 144). Usar o
+  truque do colchete (`chromium-xvf[b]`) ou scripts em arquivo.
+- Flags que mantêm a aba `visible` no Xvfb:
+  `--disable-features=CalculateNativeWinOcclusion`,
+  `--disable-backgrounding-occluded-windows`, `--disable-renderer-backgrounding`.
+  Comprovado com página de teste: `VIS_visible_hasFocus_true`.
+- O native messaging (manifesto na pasta do snap, seção 1) vale pra qualquer
+  perfil do mesmo snap — o `:99` herdou sem ajuste.
 
-**3. Espiar o :99 por VNC (🤖 inicia, 🧑 conecta):**
-```bash
-x11vnc -display :99 -localhost -nopw -forever &
-```
-Conectar um VNC viewer em `localhost:5900` (máquina remota → túnel SSH:
-`ssh -L 5900:localhost:5900 <host>`).
-
-**4. Pareamento + login — UMA vez (👁️ via VNC):**
-- Instalar a extensão Claude no Chromium do :99 (Chrome Web Store) e logar na
-  conta Claude → parear.
-- Logar no HeyGen (`app.heygen.com`), deixar a aba aberta; conferir avatar/voz/
-  motor (Avatar III).
-
-**5. Apontar a fase 2 pro navegador do :99 (🤖):**
-- A skill passa a usar `select_browser` no Chromium do :99 (aparece como um dos
-  navegadores conectados). Ajustar o `fase2Runner`/skill conforme o mecanismo
-  exato — **a validar no setup**: se basta o `select_browser` ou se precisa também
-  exportar `DISPLAY=:99` no subprocesso `claude --chrome -p`.
-
-**6. Persistência (🤖):**
-- systemd user units pra Xvfb + openbox + Chromium do :99 subirem sozinhos e
-  sobreviverem a restart/reboot.
-
-**7. Validar e desativar a A (🤖):**
-- Rodar uma fase 2 de teste no :99 e confirmar N/N na API do HeyGen.
-- Validado: a dependência de "manter janela em foco" some; a A vira só backup
-  manual.
-
-**Pontos de risco (a validar durante o setup):**
-- O pareamento da extensão num **perfil novo** de Chromium é o passo mais incerto
-  — provavelmente exige instalar a extensão e logar do zero no :99.
-- Confirmar que o **native messaging** (Claude Code ↔ extensão) funciona pro
-  Chromium do :99 (o manifesto já está na pasta do snap — ver seção 1).
-- snap Chromium com `--user-data-dir` **fora do sandbox** pode ter restrição de
-  caminho; se der erro, usar um caminho dentro de `~/snap/chromium/`.
+**Caveats abertos:**
+- **Perfil é uma CÓPIA**: se o login do HeyGen expirar no `:99`, refazer a cópia
+  (desktop fechado) ou logar via VNC. A cópia também clona o estado da extensão —
+  com o Chromium do desktop aberto AO MESMO TEMPO, dois navegadores "Linux local"
+  aparecem pareados; a heurística da fase 2 escolhe o que tem `app.heygen.com`
+  aberto (o `:99` sempre tem). Se o desktop também estiver com HeyGen aberto,
+  pode haver ambiguidade — melhoria futura: fixar o ID do navegador `:99`.
+- Rascunhos "Untitled Video" órfãos podem sobrar de runs — apagar manualmente.

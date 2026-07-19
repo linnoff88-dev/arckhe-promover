@@ -57,9 +57,23 @@ só em `~/.config/heygen/looks.json`).
 Chrome/Edge, estúdio HeyGen, voz "INEMA TIME", motor
 **Avatar III = uso ilimitado na assinatura**). Pontos críticos:
 
+- **REUSE A ABA JÁ ABERTA — NUNCA abra aba nova.** Regra dura (causa nº 1 de
+  falha, confirmada em produção 2026-07-19): uma aba recém-aberta nasce
+  `document.visibilityState === 'hidden'` neste ambiente, e o editor tiptap do
+  HeyGen NÃO aceita digitação numa aba oculta → trava em 0 vídeos. Portanto:
+  1. Liste as abas existentes primeiro (`tabs_context`/equivalente) e ACHE a aba
+     do HeyGen já aberta e logada.
+  2. **ATIVE essa aba** (deixe-a como a aba selecionada da janela) e trabalhe
+     SEMPRE nela, para os 11 vídeos — nunca abra uma segunda aba nem uma janela
+     nova no meio do fluxo (navegue dentro da própria aba ativa).
+  3. Só se NÃO existir nenhuma aba do HeyGen aberta: abra UMA, ative-a
+     imediatamente, e siga usando só ela.
+  4. Antes de cada digitação, confirme `document.visibilityState === 'visible'`
+     E que é a aba ativa. Se vier `hidden`, ATIVE a aba (não abra outra) e, se
+     ainda assim ficar oculta, reporte pedindo pra trazer a janela pra frente —
+     NUNCA "tente de novo" abrindo aba nova.
 - Trocar o avatar da cena pelo look do público (tabela acima) antes de gerar.
-- Aba do HeyGen visível/primeiro plano; digitação REAL no campo Script (nunca
-  JS/DOM no editor tiptap — não sincroniza).
+- Digitação REAL no campo Script (nunca JS/DOM no editor tiptap — não sincroniza).
 - Título do vídeo: `<assunto>-<publico>-v<versão>`.
 - 16:9, 1080p, MP4, marca d'água off (o avatar é landscape; a fase 3 empilha 16:9
   no reel — ver `reel-edita-inema`).

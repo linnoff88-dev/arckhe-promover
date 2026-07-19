@@ -158,6 +158,18 @@
     <div class="card"><h3>3 · inemaclub-reel</h3><p>Enfileira cada avatar no bot de edição (mkivideos) em modo "capa impacto", no lives do público certo.</p></div>
     <div class="card"><h3>4 · automática</h3><p>O pipeline do canal do público publica o reel no YouTube e avisa no Telegram.</p></div>
   </div>
+  <h3 style="margin-top:36px;font-family:Sora;font-size:1.05rem">Onde cada arquivo mora</h3>
+  <p class="sub" style="margin-top:.4em">O avatar e o reel não moram neste repositório — só textos/estado ficam aqui. Os binários vivem nos projetos que renderizam.</p>
+  <pre><span class="c"># avatar (fase 2) — nuvem HeyGen "Meus Projetos"</span>
+<span class="c"># ↓ fase 2.5 (download automático)</span>
+inemapromover/output/&lt;assunto&gt;/avatares/&lt;titulo&gt;.mp4
+
+<span class="c"># reel (fase 3) — renderizado pelo mkivideos</span>
+~/projetos/mkivideos/renders/mkivideo-&lt;jobId&gt;-16.mp4
+<span class="c"># ↓ watcher do inemaccvbot copia pro destino</span>
+~/projetos/yt-pub-lives&lt;N&gt;/imports/videos/mkivideo-&lt;jobId&gt;-16.mp4
+<span class="c"># ↓ pipeline yt-pub-livesN publica (fase 4, automática)</span></pre>
+  <p class="sub">⚠️ O mkivideos só sobe via <code>systemctl --user restart mkivideos.service</code> — nunca <code>nohup</code>/<code>node dist/cli.js</code> cru. Sem o env var <code>MKIVIDEOS_RENDER_DIR</code> (absoluto) do systemd, o caminho gravado no job fica relativo e a cópia pro canal falha com <code>ENOENT</code> mesmo com o vídeo intacto — incidente real de 2026-07-19, documentado nos READMEs de <code>mkivideos</code> e <code>inemaccvbot</code>.</p>
 </div></section>
 
 <section id="componentes"><div class="wrap">
@@ -168,11 +180,12 @@
     <div class="card"><h3>🖥️ Claude Code</h3><p>Executa cada fase como skill, a partir de um pedido em texto — não há comandos de shell separados por fase.</p></div>
     <div class="card"><h3>🧩 Claude in Chrome/Edge</h3><p>Extensão que dá ao Claude Code controle do navegador logado no HeyGen (fases 2 e 2.5).</p></div>
     <div class="card"><h3>🎭 HeyGen (estúdio web)</h3><p>Gera o vídeo de avatar falando o roteiro da fase 1 — <code>app.heygen.com</code>, sessão logada.</p></div>
-    <div class="card"><h3>🤖 inemaccvbot</h3><p>Bot de Telegram, cliente fino da fila de vídeo — quem opera manda a instrução <code>reel:</code> ali.</p></div>
+    <div class="card"><h3>🤖 inemaccvbot</h3><p>Bot de Telegram — o comando <code>/promoclub</code> orquestra o pipeline inteiro: fase 1 → fase 2 automática → watcher → fase 3.</p></div>
     <div class="card"><h3>⚙️ mkivideos</h3><p>Daemon/fila que efetivamente monta e renderiza os reels — dashboard nas portas <code>:3142</code>/<code>:3143</code>.</p></div>
     <div class="card"><h3>🎬 skill reel-edita-inema</h3><p>Motor de composição usado pelo mkivideos no modo "capa de impacto" (topo/meio/base + legenda + CTA).</p></div>
     <div class="card"><h3>📺 yt-pub-livesN</h3><p>Um pipeline por público (N = 21 a 31) que publica o reel pronto no canal YouTube correspondente.</p></div>
     <div class="card"><h3>🔑 .env do HeyGen</h3><p>Chave da API usada só na fase 2.5 (download sem custo) — fica fora deste repo, lida via <code>HEYGEN_ENV_PATH</code>.</p></div>
+    <div class="card"><h3>🪟 wmctrl</h3><p>Foca a janela do Chromium sozinho antes da fase 2 — sem isso a aba do HeyGen fica <code>hidden</code> e trava.</p></div>
   </div>
 </div></section>
 
@@ -209,8 +222,8 @@
 
   <div class="step"><div class="b">2</div><div>
     <h3>Gerar os avatares no HeyGen</h3>
-    <p>Pega a seção FALA de cada roteiro e gera o vídeo do avatar, sempre pelo navegador (créditos de API só com pedido explícito).</p>
-<pre><span class="k">Use a skill heygen-avatar-nei-III</span> para o assunto "&lt;slug&gt;"  <span class="c"># gera 1 vídeo por público</span></pre>
+    <p>Pega a seção FALA de cada roteiro e gera o vídeo do avatar, sempre pelo navegador (créditos de API só com pedido explícito), com o look do público. Via <code>/promoclub</code> do bot, dispara sozinha assim que a fase 1 termina.</p>
+<pre><span class="k">Use a skill heygen-avatar-nei-III</span> para o assunto "&lt;slug&gt;"  <span class="c"># gera 1 vídeo por público, ou automático via /promoclub</span></pre>
   </div></div>
 
   <div class="step"><div class="b">3</div><div>
@@ -239,8 +252,11 @@
   <p class="sub">Lições registradas em produção — para não repetir o mesmo tropeço.</p>
   <div class="grid g3">
     <div class="card"><h3>🌐 Navegador é o elo mais frágil</h3><p>Sem <code>claude --chrome</code> a extensão não conecta. Abas "invisíveis" ou screenshots em branco geralmente são outro navegador pareado — use <code>list_connected_browsers</code> + <code>select_browser</code>.</p></div>
-    <div class="card"><h3>🎭 Confira os defaults do editor</h3><p>Já abriu com avatar "Annie" / motor Avatar IV (Premium!) em vez do padrão do estúdio. Sempre trocar para Nei Maldaner / INEMA TIME / Avatar III antes de gerar.</p></div>
-    <div class="card"><h3>🪟 Aba precisa estar em primeiro plano</h3><p>Digitação e cliques não funcionam com a janela minimizada — não dá pra trazer pra frente por comando; é o operador quem clica na aba.</p></div>
+    <div class="card"><h3>📎 Manifesto na pasta certa</h3><p>Chromium via snap só lê <code>~/snap/chromium/common/chromium/NativeMessagingHosts/</code> — se a extensão nunca conectar, copiar o manifesto do Claude Code pra lá.</p></div>
+    <div class="card"><h3>🎭 Confira os defaults do editor</h3><p>Já abriu com avatar "Annie" / motor Avatar IV (Premium!) em vez do padrão do estúdio. Sempre trocar para o look do público / INEMA TIME / Avatar III antes de gerar.</p></div>
+    <div class="card"><h3>🪟 Foco da aba é automático</h3><p>A fase 2 exige a janela do Chromium visível (tiptap do HeyGen não sincroniza numa aba <code>hidden</code>) — o bot resolve sozinho com <code>wmctrl -a Chromium</code> antes de cada render.</p></div>
+    <div class="card"><h3>🔌 RDP desconectado ≠ nada rodando</h3><p>Fechar o cliente RDP sem logout não mata o Xorg/Chromium — a sessão fica só "desconectada", em pé.</p></div>
+    <div class="card"><h3>🕵️ Verificação real, não confiança cega</h3><p>O subagente já reportou sucesso sem ter gerado nada (falso positivo visto em produção) — por isso a fase 2 sempre confere na API do HeyGen antes de declarar "concluído".</p></div>
     <div class="card"><h3>💸 Render de avatar tem custo</h3><p>A fase 2 nunca gera as 3 versões de um público de uma vez sem pedido explícito, e nunca usa a rota API por padrão — só a rota navegador, sem custo extra na assinatura.</p></div>
     <div class="card"><h3>📡 Ping antes de enfileirar</h3><p>Se o daemon do mkivideos estiver fora do ar, a fase 3 avisa e não enfileira — em vez de falhar em silêncio.</p></div>
     <div class="card"><h3>📁 Canais podem não existir ainda</h3><p>A fase 3 cria o mínimo (<code>imports/videos/</code>) pra não travar o job, mas isso não configura o canal — a configuração real é responsabilidade do operador.</p></div>

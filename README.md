@@ -22,6 +22,7 @@ canais do YouTube).
 - [Públicos e canais](#públicos-e-canais)
 - [Estrutura de pastas](#estrutura-de-pastas)
 - [Dicas e pontos de atenção](#dicas-e-pontos-de-atenção)
+  - [Fase 2 e o navegador: requisitos e automação](#fase-2-e-o-navegador-requisitos-e-automação)
 - [Regras duras](#regras-duras)
 - [Roadmap](#roadmap)
 
@@ -63,7 +64,8 @@ ambiente do operador.
 | **Claude Code** | Executa cada fase como skill, a partir de um pedido em texto | CLI local |
 | **Extensão Claude in Chrome/Edge** | Dá ao Claude Code controle do navegador logado no HeyGen | navegador do operador |
 | **HeyGen (estúdio web)** | Gera o vídeo de avatar falando o roteiro da fase 1 | `app.heygen.com`, sessão logada |
-| **inemaccvbot** | Bot de Telegram, cliente fino da fila de vídeo | `~/projetos/inemaccvbot` |
+| **inemaccvbot** | Bot de Telegram; comando `/promoclub` orquestra o pipeline inteiro (fase 1 → fase 2 automática → watcher → fase 3) | `~/projetos/inemaccvbot` |
+| **`wmctrl`** | Foca a janela do Chromium automaticamente antes da fase 2 (sem isso, a aba fica `hidden` e trava) | pacote do sistema (`apt install wmctrl`) |
 | **mkivideos** | Daemon/fila que efetivamente monta e renderiza os reels | `~/projetos/mkivideos`, dashboard `:3142`/`:3143` |
 | **skill `reel-edita-inema`** | Motor de composição do reel (modo "capa de impacto") usado pelo mkivideos | `~/.claude/skills/reel-edita-inema` |
 | **yt-pub-livesN** (N = 21–31) | Um pipeline por público que publica o reel no canal YouTube correspondente | `~/projetos/yt-pub-lives21` … `31` |
@@ -133,11 +135,19 @@ Se não disser os públicos, o default é `pessoa-comum`; "todos" gera para os
 Pega a seção `FALA` do roteiro escolhido e gera o vídeo de avatar **sempre
 pelo navegador** (nunca API — API tem custo por render e só é usada com
 pedido explícito). Título padronizado `<assunto>-<publico>-v<versão>`, saída
-16:9 1080p sem marca d'água.
+16:9 1080p sem marca d'água, com um **look diferente por público** (tabela
+de slugs na skill — nunca `avatar_id`/`voice_id` em arquivo).
 
 ```
 Use a skill heygen-avatar-nei-III para o assunto "<slug>"
 ```
+
+**Automática, via `/promoclub` do inemaccvbot**: o bot dispara a fase 1 e,
+assim que ela termina, emenda a fase 2 sozinho (`claude --chrome -p`) —
+sem precisar pedir de novo. Ver [Fase 2 e o navegador](#fase-2-e-o-navegador-requisitos-e-automação)
+para os requisitos e o que fazer quando ela travar. Chamar a skill acima
+diretamente (como no exemplo) continua funcionando pra rodar a fase 2 na
+mão, fora do bot.
 
 ### Fase 2.5 — Download (`heygen-download-nei`)
 
@@ -213,6 +223,43 @@ inemapromover/
 `output/` e `state/` ficam fora do controle de versão (vídeos são grandes e
 regeneráveis; o estado de execução é dado de runtime, não código).
 
+### Mapa: onde cada arquivo mora, do avatar ao canal
+
+O avatar e o reel **não moram neste repositório** — só os textos/estado do
+pipeline moram aqui. Os binários (vídeo) vivem nos projetos que efetivamente
+renderizam:
+
+```
+1. AVATAR (fase 2, HeyGen)
+   gerado em: HeyGen "Meus Projetos" (nuvem, título <assunto>-<publico>-v<versão>)
+        │
+        ▼ fase 2.5 (heygen-download-nei / watcher automático do inemaccvbot)
+   baixado em: inemapromover/output/<assunto>/avatares/<titulo>.mp4
+
+2. REEL (fase 3, mkivideos)
+   renderizado em: ~/projetos/mkivideos/renders/mkivideo-<jobId>-16.mp4
+   (MKIVIDEOS_RENDER_DIR do mkivideos — precisa ser ABSOLUTO, ver aviso abaixo)
+        │
+        ▼ watcher do inemaccvbot (applyReelDest, a partir do result_path do job)
+   copiado para: ~/projetos/yt-pub-lives<N>/imports/videos/mkivideo-<jobId>-16.mp4
+   (cópia por padrão — o original fica em renders/; só apaga se o job pedir "mover")
+
+3. PUBLICAÇÃO (fase 4, automática — fora deste pipeline)
+   yt-pub-lives<N>/imports/videos/ → pipeline yt-pub-livesN → canal YouTube do público
+```
+
+> ⚠️ **O mkivideos só deve subir via `systemctl --user restart mkivideos.service`,
+> nunca `nohup`/`node dist/cli.js` cru.** O unit systemd define `MKIVIDEOS_RENDER_DIR`
+> absoluto; sem ele o worker grava `result_path` relativo no banco — ele mesmo resolve
+> esse caminho (mesmo cwd), mas o watcher do `inemaccvbot` não (cwd diferente), e a
+> cópia pro `yt-pub-lives<N>` falha com `ENOENT` mesmo com o `.mp4` intacto em
+> `renders/`. **Incidente real (2026-07-19)**: exatamente isso aconteceu com 5 reels em
+> sequência (jobs #120–124) depois de um restart manual via `nohup` — corrigido
+> voltando ao restart via systemd; os 5 arquivos foram recuperados e copiados na mão
+> (estavam intactos, só não tinham sido entregues). Detalhes técnicos completos nos
+> READMEs de [`mkivideos`](https://github.com/inematds/mkivideos#readme) e
+> [`inemaccvbot`](https://github.com/inematds/inemaccvbot#readme) (seção 7.1).
+
 ## Dicas e pontos de atenção
 
 - **Navegador em Linux/ARM64 é a parte mais frágil do pipeline.** Sem
@@ -222,14 +269,17 @@ regeneráveis; o estado de execução é dado de runtime, não código).
   pareado com a extensão — usar `list_connected_browsers` + `select_browser`
   para escolher o certo. Detalhes completos em
   [`docs/setup-linux-navegador.md`](docs/setup-linux-navegador.md).
+- **O manifesto de pareamento (native messaging) precisa existir na pasta
+  certa do navegador.** Com Chromium instalado via **snap**, o Claude Code
+  costuma gravar o manifesto em `~/.config/chromium/NativeMessagingHosts/`,
+  mas o Chromium snap só lê `~/snap/chromium/common/chromium/NativeMessagingHosts/`
+  — se a extensão nunca conectar mesmo com `--chrome`, copiar o arquivo
+  `com.anthropic.claude_code_browser_extension.json` pra essa segunda pasta
+  resolve.
 - **Confira os defaults do editor HeyGen a cada navegador novo.** Já
   aconteceu de abrir com avatar "Annie" / voz "Annie - Lifelike" / motor
-  Avatar IV (Premium!) em vez do padrão do estúdio — sempre trocar para
-  Nei Maldaner / INEMA TIME / Avatar III antes de gerar.
-- **A aba do HeyGen precisa estar em primeiro plano** (janela não
-  minimizada) para digitação e cliques funcionarem — não há como trazer a
-  janela pra frente por comando nesta configuração; é preciso o operador
-  clicar na aba.
+  Avatar IV (Premium!) em vez do padrão do estúdio — sempre trocar para o
+  look do público (tabela da skill) / INEMA TIME / Avatar III antes de gerar.
 - **Renders de avatar têm custo/tempo** — a fase 2 nunca gera as 3 versões
   de um público de uma vez sem pedido explícito, e nunca usa a rota API
   (só a rota navegador, sem custo por estar na assinatura).
@@ -240,6 +290,47 @@ regeneráveis; o estado de execução é dado de runtime, não código).
   mínimo (`imports/videos/`) para não travar o job, mas isso não configura o
   canal — a configuração real (credenciais do YouTube) é responsabilidade do
   operador.
+
+### Fase 2 e o navegador: requisitos e automação
+
+A fase 2 é a parte mais sensível do pipeline porque depende de um Chromium
+**de verdade** (não headless) controlado pela extensão. Pontos validados em
+produção (2026-07-19):
+
+- **A aba do HeyGen só aceita digitação com a janela em primeiro
+  plano/focada** (`document.visibilityState === 'visible'`) — o editor de
+  roteiro do HeyGen é um tiptap que não sincroniza digitação/cliques feitos
+  via JS/DOM numa aba oculta, e a skill se recusa a tentar gerar nesse
+  estado (reporta o bloqueio em vez de fingir sucesso).
+- **Isso é resolvido automaticamente.** Quando a fase 2 roda pelo
+  `/promoclub` do `inemaccvbot`, o bot chama `wmctrl -a Chromium` antes de
+  disparar `claude --chrome -p`, trazendo a janela pra frente sozinho — sem
+  o operador precisar clicar em nada. Requer `wmctrl` instalado
+  (`sudo apt install wmctrl`) e um ambiente gráfico X real ou virtual (ver
+  abaixo).
+- **"Sessão desconectada" (RDP fechado sem logout) não é a mesma coisa que
+  "nada rodando".** Com xrdp, o Xorg + Chromium continuam de pé mesmo com o
+  cliente RDP fechado — só um **logout** de verdade encerra a sessão. O
+  travamento em `hidden` que motivou o item acima veio do foco da janela
+  dentro do desktop, não de RDP desconectado.
+- **Verificação real, não confiança cega no subagente.** Já aconteceu (visto
+  em produção) do `claude --chrome -p` **reportar sucesso sem ter controlado
+  o navegador de verdade** — um falso positivo. Por isso a automação sempre
+  confere na API do HeyGen se os títulos realmente apareceram antes de dizer
+  "concluído"; se nenhum aparecer, reporta falha de verdade em vez de
+  confiar no texto de retorno do processo.
+
+**Numa máquina sem ambiente gráfico nenhum** (nem virtual), esse esquema não
+roda — a extensão precisa de um Chromium real de pé. Duas saídas:
+
+1. **Xvfb (tela virtual)** — `Xvfb :99 -screen 0 1920x1080x24` + Chromium
+   apontando pra esse display. Não precisa de monitor nem RDP; o pareamento
+   inicial da extensão (aceitar o diálogo, logar no HeyGen) pode ser feito
+   uma vez via VNC temporário nesse display, e depois desligado. Mantém a
+   fase 2 gratuita (Avatar III via assinatura).
+2. **Trocar a fase 2 pra rota de API/crédito** (`heygen-cli`) — não precisa
+   de navegador nenhum, mas passa a **gastar crédito por render** (hoje
+   evitado de propósito, ver Regras duras).
 
 ## Regras duras
 
@@ -255,9 +346,17 @@ regeneráveis; o estado de execução é dado de runtime, não código).
 
 ## Roadmap
 
-- **Look por público.** Hoje todos os públicos usam o mesmo avatar/voz
-  ("Nei Maldaner" / "INEMA TIME") — a diferenciação vem só do texto (fase 1)
-  e da capa do reel (fase 3). Um look por perfil é evolução planejada.
+- ~~Look por público~~ ✔ feito (2026-07-19) — cada público tem seu look
+  (tabela na skill `heygen-avatar-nei-III`), só slugs, sem `avatar_id`.
+- ~~Fase 2 automática~~ ✔ feito (2026-07-19) — `/promoclub` do
+  `inemaccvbot` dispara a fase 2 sozinha após a fase 1, com foco automático
+  da janela (`wmctrl`) e verificação real na API do HeyGen antes de
+  declarar sucesso. Validado em produção: pipeline completo (fase 1 → 2 →
+  watcher → fase 3) rodando sem intervenção manual.
 - **Sintaxe da capa de impacto.** Refinar como o gatilho do público vira
   headline e como as sobreposições da fase 1 entram automaticamente no job
   da fase 3.
+- **Máquina sem ambiente gráfico.** Hoje a fase 2 depende de um Chromium
+  real (com display X, real ou virtual). Se for preciso rodar numa máquina
+  totalmente headless, falta decidir entre Xvfb (mantém a rota gratuita) ou
+  a rota de API paga — ver [Fase 2 e o navegador](#fase-2-e-o-navegador-requisitos-e-automação).

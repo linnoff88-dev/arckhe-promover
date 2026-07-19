@@ -56,3 +56,43 @@ No primeiro uso no Chromium Linux, o editor abriu com avatar "Annie" / voz
 
 Rascunhos "Vídeo sem título" órfãos podem sobrar das tentativas — apagar
 manualmente (o agente não deleta nada no HeyGen).
+
+## 7. Aba `hidden` — a causa nº1 de a fase 2 travar (e a estratégia A→B)
+
+**Sintoma:** a fase 2 (automática, via `/promoclub` do inemaccvbot) acha o avatar,
+extrai as falas, navega até o editor — e para em "0 vídeos", reportando a aba
+presa em `document.visibilityState === 'hidden'`. O editor tiptap do HeyGen NÃO
+sincroniza digitação numa aba oculta, então a skill se recusa a gerar (e a
+verificação na API confirma 0/N).
+
+**Causa raiz (confirmada em produção 2026-07-19):** `visibilityState` é POR ABA,
+não por janela — uma aba só é `visible` quando é a **aba selecionada** E a janela
+está **focada em primeiro plano**. Dois furos somam nesse ambiente (Chromium via
+xrdp/display virtual):
+1. a automação abria uma **aba nova**, que nasce `hidden`; e
+2. a janela não fica focada de forma confiável (o mutter ignora `wmctrl -a`, que
+   mexe na janela e não na aba).
+
+### Opção A — automático reusando a aba aberta (fix atual)
+
+A skill `heygen-avatar-nei-III` foi ajustada (2026-07-19) para **REUSAR a aba do
+HeyGen já aberta e ATIVÁ-LA**, nunca abrir aba nova, e trabalhar só nela pros N
+vídeos. Com isso, se você **mantém a janela do Chromium em primeiro plano** com a
+aba do HeyGen selecionada, a fase 2 automática funciona (foi assim que saiu o
+primeiro lote 11/11). Limitação: ainda depende de a janela estar em foco no
+momento em que digita — se outra janela roubar o foco, a aba vira `hidden`.
+
+### Opção B — Chromium dedicado em display virtual Xvfb (plano)
+
+A solução definitiva, que remove a dependência de manter janela em foco: um
+Chromium próprio num **display virtual Xvfb** (`:99`) com WM mínimo, uma janela
+única maximizada e uma aba só — sempre focada, sempre ativa, `visible` de forma
+confiável, isolado do desktop real. O bot aponta o `fase2Runner` pra esse display
+(`DISPLAY=:99`) e a extensão seleciona esse navegador (`select_browser`).
+Pareamento da extensão + login no HeyGen são feitos UMA vez nesse Chromium (via
+VNC temporário no `:99`).
+
+**Estratégia:** rodar com a **A** agora (automático, mantendo a janela em foco);
+montar a **B** em seguida e, quando a B estiver validada, **desativar a A** (a B
+passa a ser o caminho automático, e a A vira só backup manual de emergência).
+Instalar Xvfb/WM/x11vnc exige `sudo` (feito pelo usuário).

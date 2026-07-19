@@ -297,40 +297,40 @@ A fase 2 é a parte mais sensível do pipeline porque depende de um Chromium
 **de verdade** (não headless) controlado pela extensão. Pontos validados em
 produção (2026-07-19):
 
-- **A aba do HeyGen só aceita digitação com a janela em primeiro
-  plano/focada** (`document.visibilityState === 'visible'`) — o editor de
-  roteiro do HeyGen é um tiptap que não sincroniza digitação/cliques feitos
-  via JS/DOM numa aba oculta, e a skill se recusa a tentar gerar nesse
-  estado (reporta o bloqueio em vez de fingir sucesso).
-- **Isso é resolvido automaticamente.** Quando a fase 2 roda pelo
-  `/promoclub` do `inemaccvbot`, o bot chama `wmctrl -a Chromium` antes de
-  disparar `claude --chrome -p`, trazendo a janela pra frente sozinho — sem
-  o operador precisar clicar em nada. Requer `wmctrl` instalado
-  (`sudo apt install wmctrl`) e um ambiente gráfico X real ou virtual (ver
-  abaixo).
-- **"Sessão desconectada" (RDP fechado sem logout) não é a mesma coisa que
-  "nada rodando".** Com xrdp, o Xorg + Chromium continuam de pé mesmo com o
-  cliente RDP fechado — só um **logout** de verdade encerra a sessão. O
-  travamento em `hidden` que motivou o item acima veio do foco da janela
-  dentro do desktop, não de RDP desconectado.
-- **Verificação real, não confiança cega no subagente.** Já aconteceu (visto
-  em produção) do `claude --chrome -p` **reportar sucesso sem ter controlado
-  o navegador de verdade** — um falso positivo. Por isso a automação sempre
-  confere na API do HeyGen se os títulos realmente apareceram antes de dizer
-  "concluído"; se nenhum aparecer, reporta falha de verdade em vez de
-  confiar no texto de retorno do processo.
+- **A aba do HeyGen só aceita digitação quando é a aba ATIVA de uma janela em
+  primeiro plano** (`document.visibilityState === 'visible'`) — `visibilityState`
+  é POR ABA, não por janela. O editor tiptap do HeyGen não sincroniza digitação
+  numa aba oculta, e a skill se recusa a gerar nesse estado (reporta o bloqueio
+  em vez de fingir sucesso). Causa nº1 de a fase 2 travar em "0 vídeos".
+- **`wmctrl` NÃO resolve de forma confiável.** Testado: o `wmctrl -a Chromium`
+  mexe na *janela*, não na *aba*, e ainda por cima o GNOME/mutter ignora o pedido
+  de ativação (focus-stealing prevention) — a janela nem vem pra frente. Dois
+  furos somam: (a) a automação abria uma **aba nova** (nasce `hidden`) e (b) a
+  janela não fica focada por comando.
+- **Opção A (fix atual) — automático reusando a aba aberta.** A skill
+  `heygen-avatar-nei-III` foi ajustada pra **REUSAR a aba do HeyGen já aberta e
+  ativá-la**, nunca abrir aba nova, e trabalhar só nela. Com a janela do Chromium
+  em primeiro plano, a fase 2 automática funciona (foi assim que saiu o 1º lote
+  11/11). Limitação: ainda depende de a janela não perder o foco enquanto digita.
+- **Opção B (plano) — Chromium dedicado em Xvfb.** Display virtual `:99` com WM
+  mínimo, uma janela única e uma aba só — sempre focada/ativa, `visible` de forma
+  confiável, isolado do desktop real. O bot aponta a fase 2 pra esse display e
+  seleciona esse navegador. **Estratégia: rodar com a A agora; montar a B e,
+  quando validada, desativar a A** (B vira o caminho automático; A vira backup
+  manual). Instalar Xvfb/WM/x11vnc exige `sudo` (feito pelo operador).
+- **"Sessão desconectada" (RDP fechado sem logout) ≠ "nada rodando".** Com xrdp,
+  o Xorg + Chromium continuam de pé mesmo com o cliente RDP fechado — só um
+  **logout** encerra a sessão.
+- **Verificação real, não confiança cega no subagente.** Já aconteceu (produção)
+  do `claude --chrome -p` **reportar sucesso sem ter controlado o navegador** — um
+  falso positivo. Por isso a automação sempre confere na API do HeyGen se os
+  títulos realmente apareceram antes de dizer "concluído".
 
-**Numa máquina sem ambiente gráfico nenhum** (nem virtual), esse esquema não
-roda — a extensão precisa de um Chromium real de pé. Duas saídas:
-
-1. **Xvfb (tela virtual)** — `Xvfb :99 -screen 0 1920x1080x24` + Chromium
-   apontando pra esse display. Não precisa de monitor nem RDP; o pareamento
-   inicial da extensão (aceitar o diálogo, logar no HeyGen) pode ser feito
-   uma vez via VNC temporário nesse display, e depois desligado. Mantém a
-   fase 2 gratuita (Avatar III via assinatura).
-2. **Trocar a fase 2 pra rota de API/crédito** (`heygen-cli`) — não precisa
-   de navegador nenhum, mas passa a **gastar crédito por render** (hoje
-   evitado de propósito, ver Regras duras).
+**Numa máquina sem ambiente gráfico nenhum** (nem virtual), o esquema não roda —
+a extensão precisa de um Chromium real. É exatamente o caso da Opção B (Xvfb)
+acima. Alternativa: **rota de API/crédito** (`heygen-cli`) — não precisa de
+navegador, mas **gasta crédito por render** (hoje evitado de propósito, ver
+Regras duras).
 
 ## Regras duras
 
@@ -348,11 +348,13 @@ roda — a extensão precisa de um Chromium real de pé. Duas saídas:
 
 - ~~Look por público~~ ✔ feito (2026-07-19) — cada público tem seu look
   (tabela na skill `heygen-avatar-nei-III`), só slugs, sem `avatar_id`.
-- ~~Fase 2 automática~~ ✔ feito (2026-07-19) — `/promoclub` do
-  `inemaccvbot` dispara a fase 2 sozinha após a fase 1, com foco automático
-  da janela (`wmctrl`) e verificação real na API do HeyGen antes de
-  declarar sucesso. Validado em produção: pipeline completo (fase 1 → 2 →
-  watcher → fase 3) rodando sem intervenção manual.
+- ~~Fase 2 automática (disparo)~~ ✔ feito (2026-07-19) — `/promoclub` do
+  `inemaccvbot` dispara a fase 2 sozinha após a fase 1, com verificação real
+  na API do HeyGen antes de declarar sucesso.
+- **Fase 2 confiável (aba `visible`).** ⏳ em andamento — Opção A (reusar a aba
+  aberta, feito) funciona com a janela em foco; Opção B (Chromium dedicado em
+  Xvfb) é o plano pra tornar 100% automático sem depender de foco. Ver
+  [Fase 2 e o navegador](#fase-2-e-o-navegador-requisitos-e-automação).
 - **Sintaxe da capa de impacto.** Refinar como o gatilho do público vira
   headline e como as sobreposições da fase 1 entram automaticamente no job
   da fase 3.

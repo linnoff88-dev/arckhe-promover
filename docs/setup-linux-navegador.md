@@ -96,3 +96,63 @@ VNC temporário no `:99`).
 montar a **B** em seguida e, quando a B estiver validada, **desativar a A** (a B
 passa a ser o caminho automático, e a A vira só backup manual de emergência).
 Instalar Xvfb/WM/x11vnc exige `sudo` (feito pelo usuário).
+
+### 7.1. Passo a passo da Opção B (Xvfb dedicado)
+
+Legenda: 🧑 = o usuário roda · 🤖 = o agente monta · 👁️ = usuário faz via VNC (1 vez).
+
+**0. Instalar (🧑, precisa de sudo):**
+```bash
+sudo apt install -y xvfb openbox x11vnc
+# chromium já está instalado (snap)
+```
+
+**1. Display virtual + WM mínimo (🤖):**
+```bash
+Xvfb :99 -screen 0 1920x1080x24 &
+DISPLAY=:99 openbox &
+```
+
+**2. Chromium dedicado no :99 (🤖):**
+```bash
+DISPLAY=:99 chromium --user-data-dir="$HOME/.config/chromium-xvfb" \
+  --no-first-run --start-maximized &
+```
+Perfil separado (`chromium-xvfb`) pra não conflitar com o Chromium do desktop —
+os dois rodam ao mesmo tempo, em displays diferentes.
+
+**3. Espiar o :99 por VNC (🤖 inicia, 🧑 conecta):**
+```bash
+x11vnc -display :99 -localhost -nopw -forever &
+```
+Conectar um VNC viewer em `localhost:5900` (máquina remota → túnel SSH:
+`ssh -L 5900:localhost:5900 <host>`).
+
+**4. Pareamento + login — UMA vez (👁️ via VNC):**
+- Instalar a extensão Claude no Chromium do :99 (Chrome Web Store) e logar na
+  conta Claude → parear.
+- Logar no HeyGen (`app.heygen.com`), deixar a aba aberta; conferir avatar/voz/
+  motor (Avatar III).
+
+**5. Apontar a fase 2 pro navegador do :99 (🤖):**
+- A skill passa a usar `select_browser` no Chromium do :99 (aparece como um dos
+  navegadores conectados). Ajustar o `fase2Runner`/skill conforme o mecanismo
+  exato — **a validar no setup**: se basta o `select_browser` ou se precisa também
+  exportar `DISPLAY=:99` no subprocesso `claude --chrome -p`.
+
+**6. Persistência (🤖):**
+- systemd user units pra Xvfb + openbox + Chromium do :99 subirem sozinhos e
+  sobreviverem a restart/reboot.
+
+**7. Validar e desativar a A (🤖):**
+- Rodar uma fase 2 de teste no :99 e confirmar N/N na API do HeyGen.
+- Validado: a dependência de "manter janela em foco" some; a A vira só backup
+  manual.
+
+**Pontos de risco (a validar durante o setup):**
+- O pareamento da extensão num **perfil novo** de Chromium é o passo mais incerto
+  — provavelmente exige instalar a extensão e logar do zero no :99.
+- Confirmar que o **native messaging** (Claude Code ↔ extensão) funciona pro
+  Chromium do :99 (o manifesto já está na pasta do snap — ver seção 1).
+- snap Chromium com `--user-data-dir` **fora do sandbox** pode ter restrição de
+  caminho; se der erro, usar um caminho dentro de `~/snap/chromium/`.

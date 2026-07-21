@@ -52,10 +52,32 @@ Regras (método INEMA / roteirista-inema):
   `empreendedores` → anúncio/vendas; `educadores` → prova/plano de aula).
 - Não prometer autonomia total "no próprio ChatGPT"; não afirmar "única do Brasil" —
   usar "uma das mais completas do Brasil" se citar a plataforma.
-- CTA único, nomeando um artefato específico que está no inema.club (prompt pronto,
-  trilha X, checklist), nunca "material completo" genérico. Sempre gratuito.
+- CTA único, nomeando um artefato **REAL** que está no inema.club (trilha/curso/
+  projeto), nunca "material completo" genérico. Sempre gratuito.
+  - **NUNCA invente nome de trilha/curso.** Consulte `catalogo-inema.md` (ao lado
+    desta skill) e cite só o que existe lá. Se nada encaixar bem no assunto, use o
+    CTA genérico-seguro: "a trilha de IA do seu perfil no inema.club".
 - Frase-mãe disponível como fechamento alternativo: "Não importa sua idade ou
   profissão. Existe uma trilha de IA para você no INEMA.club."
+
+## O que é o INEMA.club (usar como base da promessa/CTA)
+
+Três pilares que o roteiro pode explorar (escolher o que servir ao assunto/público):
+
+1. **Fundamentos que valem pra vida.** Muito do conteúdo é FUNDAMENTO — entender
+   IA de verdade, não só a ferramenta da moda. Aprendeu uma vez, vale pra sempre:
+   como falar, escrever ou andar de bicicleta. A ferramenta muda, o modelo muda —
+   quem domina o fundamento se adapta a qualquer novidade. (Ótimo pra públicos com
+   medo de "não alcançar" a corrida da IA: `pessoa-comum`, `40mais`, `60mais`,
+   `recolocacao`, `educadores`.)
+2. **Passo a passo, mão na massa.** Muito conteúdo é prático e guiado — do zero,
+   sem pular etapa. Bom pra prometer "você consegue fazer, mesmo começando agora".
+3. **Projetos prontos pra copiar.** Vários projetos/ferramentas são só **clonar do
+   repositório** e usar — resultado rápido, sem construir do zero. Bom pra
+   `empreendedores`, `tecnicos`, `criadores`, `profissionais` (entrega concreta já).
+
+Sempre gratuito; "uma das plataformas gratuitas de formação prática em IA mais
+completas do Brasil" (nunca "a única").
 
 ## Saída
 

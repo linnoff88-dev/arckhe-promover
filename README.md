@@ -176,7 +176,7 @@ Use a skill ARCKHÉ AI-reel para o assunto "<slug>"
 Sintaxe direta na fila (o que o bot faz por trás):
 ```bash
 cd ~/projetos/mkivideos && node dist/cli.js add reel \
-  "<path-do-avatar>.mp4 | capa impacto | headline-gancho: <GATILHO> | palavra-chave âmbar: <X> | CTA fixo: Saiba mais no https://linnoff88-dev.github.io/arckhe-promover" \
+  "<path-do-avatar>.mp4 | capa impacto | headline-gancho: <GATILHO> | palavra-chave âmbar: <X> | CTA fixo: Saiba mais no https://linnoff88-dev.github.io/arckhe-promover/" \
   --pasta ~/projetos/yt-pub-lives<N>/imports/videos
 ```
 

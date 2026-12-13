@@ -29,7 +29,7 @@ SOBREPOSIÇÕES nem a ESTRUTURA. Passar o texto limpo, sem markdown.
 **Decisão atual (2026-07-19): um LOOK POR PÚBLICO**, pra dar diferencial visual além
 do texto. Antes de gerar, escolher o slug da tabela abaixo (público → look) e trocar
 o avatar da cena no estúdio HeyGen pelo look correspondente (Choose Avatar →
-Recently Used/My Avatars). Voz continua única: "INEMA TIME".
+Recently Used/My Avatars). Voz continua única: "ARCKHÉ AI TIME".
 
 | público | look (slug) |
 |---|---|
@@ -54,7 +54,7 @@ só em `~/.config/heygen/looks.json`).
 ## Gerar — rota ÚNICA: navegador
 
 **SEMPRE pelo navegador**, seguindo a skill `heygen-video-nei` (extensão Claude in
-Chrome/Edge, estúdio HeyGen, voz "INEMA TIME", motor
+Chrome/Edge, estúdio HeyGen, voz "ARCKHÉ AI TIME", motor
 **Avatar III = uso ilimitado na assinatura**). Pontos críticos:
 
 - **SELEÇÃO DE NAVEGADOR — auto-selecione, NUNCA pergunte (você está headless).**
@@ -84,7 +84,7 @@ Chrome/Edge, estúdio HeyGen, voz "INEMA TIME", motor
 - Digitação REAL no campo Script (nunca JS/DOM no editor tiptap — não sincroniza).
 - Título do vídeo: `<assunto>-<publico>-v<versão>`.
 - 16:9, 1080p, MP4, marca d'água off (o avatar é landscape; a fase 3 empilha 16:9
-  no reel — ver `reel-edita-inema`).
+  no reel — ver `reel-edita-arckhe`).
 - Confirmar com o usuário antes de gerar, se ainda não autorizou na conversa.
 - O vídeo cai em Meus Projetos → baixar depois pro path da fase 3.
 

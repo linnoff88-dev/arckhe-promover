@@ -1,15 +1,15 @@
 ---
 name: inemaclub-reel
-description: Fase 3 do pipeline inemaclubpromover — pega os avatares baixados na fase 2.5 (output/inemaclubpromover/<assunto>/avatares/*.mp4) e enfileira cada um no sistema inemaccvbot/mkivideos como "reel ... modo capa impacto" (skill reel-edita-inema), com destino no CANAL livesN do público correspondente (yt-pub-livesN/imports/videos). Use quando o usuário disser "fase 3", "gera os reels", "manda pros lives", "enfileira os reels", ou após a fase 2.5 concluir os downloads.
+description: Fase 3 do pipeline inemaclubpromover — pega os avatares baixados na fase 2.5 (output/inemaclubpromover/<assunto>/avatares/*.mp4) e enfileira cada um no sistema inemaccvbot/mkivideos como "reel ... modo capa impacto" (skill reel-edita-arckhe), com destino no CANAL livesN do público correspondente (yt-pub-livesN/imports/videos). Use quando o usuário disser "fase 3", "gera os reels", "manda pros lives", "enfileira os reels", ou após a fase 2.5 concluir os downloads.
 ---
 
 # inemaclub-reel — Fase 3: avatar → reel → canal do público
 
 O render do reel é do sistema existente: **inemaccvbot** (`~/projetos/inemaccvbot`,
 cliente fino) → fila **mkivideos** (`~/projetos/mkivideos`, daemon systemd
-`mkivideos.service`, dashboard :3142) → skill **`reel-edita-inema`** (modo CAPA DE
+`mkivideos.service`, dashboard :3142) → skill **`reel-edita-arckhe`** (modo CAPA DE
 IMPACTO: topo com headline-choque + imagem trocando, meio avatar, legenda
-palavra-a-palavra, CTA inema.club). O destino `livesN` resolve para
+palavra-a-palavra, CTA arckhe). O destino `livesN` resolve para
 `~/projetos/yt-pub-lives<N>/imports/videos` — a pasta de import do pipeline
 yt-pub-livesx, que dali publica no canal do YouTube daquele lives (fase 4 é
 automática do lives). Cada público tem seu canal.
@@ -67,7 +67,7 @@ reel: /home/nmaldaner/projetos/output/inemaclubpromover/<assunto>/avatares/<arqu
 - **Sintaxe validada no 1º uso real (2026-07-18, job #109)** — CLI direto:
   ```
   cd ~/projetos/mkivideos && node dist/cli.js add reel \
-    "<path-do-avatar>.mp4 | capa impacto | headline-gancho: <GATILHO> | cards mecânica: <A → B → C> | palavra-chave âmbar: <X> | público: <desc> | CTA fixo: Saiba mais no inema.club" \
+    "<path-do-avatar>.mp4 | capa impacto | headline-gancho: <GATILHO> | cards mecânica: <A → B → C> | palavra-chave âmbar: <X> | público: <desc> | CTA fixo: Saiba mais no arckhe" \
     --pasta /home/nmaldaner/projetos/yt-pub-lives<N>/imports/videos
   ```
   O input do `reel` é texto livre (path + instruções, separadas por `|`); "capa

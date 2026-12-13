@@ -96,7 +96,7 @@ usuário** e **sem gastar créditos de API** (rota navegador/assinatura apenas).
   (--chrome )?-p'`) nem job na fila (`:3142/api/stats?token=inemadash`).
   Já matamos um run por pular essa checagem.
 - State files (`state/*.json`): renomear com sufixo `.bak-*`, nunca apagar.
-- Git: autor `inematds <inematds@gmail.com>`; commitar mudanças de skill/doc
+- Git: autor `linnoff88-dev <linnoff88-dev@gmail.com>`; commitar mudanças de skill/doc
   nos DOIS repos (`inemaclubpromover` operacional + `inemapromover` holder,
   sem IDs); código do bot no `inemaccvbot`.
 - Perguntas ao usuário só em texto livre (nunca menu interativo), e apenas se

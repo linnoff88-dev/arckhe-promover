@@ -6,7 +6,7 @@ description: Fase 1 do pipeline inemaclubpromover — a partir de um ASSUNTO, ge
 # inemaclub-textos — Fase 1: texto por público
 
 Gera roteiros falados de vídeo curto (TikTok/Reels/Shorts, ~35-40s) sobre um assunto,
-personalizados para cada público do INEMA.CLUB. O conteúdo é o mesmo; **o gancho, a
+personalizados para cada público do ARCKHÉ AI. O conteúdo é o mesmo; **o gancho, a
 linguagem, o exemplo e a promessa mudam por público**.
 
 ## Entrada
@@ -38,12 +38,12 @@ linguagem, o exemplo e a promessa mudam por público**.
 
 ## Fórmula obrigatória de cada versão
 
-**Dor → possibilidade → demonstração → trilha gratuita (CTA inema.club).**
+**Dor → possibilidade → demonstração → trilha gratuita (CTA arckhe).**
 
 Estrutura falada: identificação → promessa → mecânica em até 3 passos → prova →
 caso de uso DO PÚBLICO → nome da técnica → CTA.
 
-Regras (método INEMA / roteirista-inema):
+Regras (método ARCKHÉ AI / roteirista-arckhe):
 - Gancho nos 3 primeiros segundos, com a dor/promessa DO público (usar o gatilho da tabela).
 - UMA tese por vídeo. ~35-40s falados (máx ~110 palavras na FALA).
 - Linguagem falada, ZERO jargão para públicos leigos (nada de "rubrica", "agente",
@@ -52,15 +52,15 @@ Regras (método INEMA / roteirista-inema):
   `empreendedores` → anúncio/vendas; `educadores` → prova/plano de aula).
 - Não prometer autonomia total "no próprio ChatGPT"; não afirmar "única do Brasil" —
   usar "uma das mais completas do Brasil" se citar a plataforma.
-- CTA único, nomeando um artefato **REAL** que está no inema.club (trilha/curso/
+- CTA único, nomeando um artefato **REAL** que está no arckhe (trilha/curso/
   projeto), nunca "material completo" genérico. Sempre gratuito.
-  - **NUNCA invente nome de trilha/curso.** Consulte `catalogo-inema.md` (ao lado
+  - **NUNCA invente nome de trilha/curso.** Consulte `catalogo-arckhe.md` (ao lado
     desta skill) e cite só o que existe lá. Se nada encaixar bem no assunto, use o
-    CTA genérico-seguro: "a trilha de IA do seu perfil no inema.club".
+    CTA genérico-seguro: "a trilha de IA do seu perfil no arckhe".
 - Frase-mãe disponível como fechamento alternativo: "Não importa sua idade ou
-  profissão. Existe uma trilha de IA para você no INEMA.club."
+  profissão. Existe uma trilha de IA para você no ARCKHÉ AI."
 
-## O que é o INEMA.club (usar como base da promessa/CTA)
+## O que é o ARCKHÉ AI (usar como base da promessa/CTA)
 
 Três pilares que o roteiro pode explorar (escolher o que servir ao assunto/público):
 
@@ -89,7 +89,7 @@ Um arquivo por público: `textos/<slug-do-assunto>/<slug-publico>.md`, contendo 
 ### FALA (texto para o HeyGen — falar exatamente isto)
 <somente o texto falado, limpo>
 ### SOBREPOSIÇÕES DE TELA (fase do reel — NÃO falar)
-<headline do gancho, cards de prova, palavra-chave, CTA fixo "Saiba mais no inema.club">
+<headline do gancho, cards de prova, palavra-chave, CTA fixo "Saiba mais no arckhe">
 ```
 
 No fim do arquivo, seção `## ESTRUTURA` com a fórmula usada. Ao terminar, listar os

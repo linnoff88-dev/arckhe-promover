@@ -49,7 +49,7 @@ No primeiro uso no Chromium Linux, o editor abriu com avatar "Annie" / voz
 "Annie - Lifelike" / motor Avatar IV (Premium!). Conferir e corrigir SEMPRE:
 
 - Avatar: **Nei Maldaner** (Choose Avatar → Recently Used/My Avatars)
-- Voz: **INEMA TIME**
+- Voz: **ARCKHÉ AI TIME**
 - Motion Engine: **Avatar III** (o único ilimitado — IV/V são Premium)
 
 ## 6. Rastro do setup

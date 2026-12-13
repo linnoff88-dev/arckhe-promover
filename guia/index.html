@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+<link rel="icon" href="/capa/favicon.ico" type="image/x-icon">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>inemapromover — fábrica de reels do INEMA.club</title>
+<title>inemapromover — fábrica de reels do ARCKHÉ AI</title>
 <meta name="description" content="Pipeline que transforma um assunto em roteiros, avatares HeyGen e reels verticais publicados por público no YouTube.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11,12 +12,12 @@
 <style>
   :root{
     --bg:#0c0c10; --bg2:#14141b; --card:#16161e; --line:#272730;
-    --txt:#e9e9ee; --mut:#9a9aa6; --amb:#E2A23B; --amb2:#f0c070; --sky:#38bdf8; --pro:#cbd5e1;
+    --txt:#e9e9ee; --mut:#9a9aa6; --amb:#6C67BD; --amb2:#aa85b1; --sky:#697B93; --pro:#cbd5e1;
     color-scheme:dark;
   }
   body.light{
     --bg:#f6f7f9; --bg2:#eceef2; --card:#ffffff; --line:#e1e3ea;
-    --txt:#1a1a22; --mut:#5b5b68; --amb:#b9791d; --amb2:#a16207; --sky:#0369a1; --pro:#b45309;
+    --txt:#1a1a22; --mut:#5b5b68; --amb:#b9791d; --amb2:#6C67BD; --sky:#697B93; --pro:#b45309;
     color-scheme:light;
   }
   body.light .hero .glow{opacity:.5}
@@ -36,8 +37,8 @@
   nav .brand{display:flex;align-items:center;gap:8px;font-family:Sora;font-weight:800;letter-spacing:-.02em;color:var(--amb)}
   nav .brand .emoji{font-size:1.25rem}
   nav .sep{color:var(--mut);opacity:.45}
-  nav .inema{color:var(--sky);font-weight:600;font-size:.88rem;font-family:Sora}
-  nav .inema:hover{filter:brightness(1.15)}
+  nav .arckhe{color:var(--sky);font-weight:600;font-size:.88rem;font-family:Sora}
+  nav .arckhe:hover{filter:brightness(1.15)}
   nav .pro{color:var(--pro);font-weight:600;font-size:.88rem;font-family:Sora}
   nav .pro:hover{filter:brightness(1.15)}
   nav .clubpro{display:inline-flex;align-items:center;gap:6px}
@@ -45,7 +46,7 @@
   nav .links a.sec{color:var(--mut)} nav .links a.sec:hover{color:var(--txt)}
   .tgl{background:var(--bg2);border:1px solid var(--line);color:var(--txt);width:38px;height:38px;border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:1.05rem}
   .tgl:hover{border-color:var(--amb)}
-  .btn{display:inline-block;background:var(--amb);color:#1a1206;font-weight:600;padding:.6em 1.05em;border-radius:10px;font-family:Sora}
+  .btn{display:inline-block;background:var(--amb);color:#0a0a14;font-weight:600;padding:.6em 1.05em;border-radius:10px;font-family:Sora}
   .btn.ghost{background:transparent;color:var(--txt);border:1px solid var(--line)}
   @media(max-width:760px){nav .links a.sec{display:none}}
   .hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
@@ -74,7 +75,7 @@
   pre{background:#0a0a0e;border:1px solid var(--line);border-radius:12px;padding:16px 18px;overflow:auto;font-size:.86rem;line-height:1.6;color:#d6d6e0}
   pre .c{color:#6f6f7c} pre .k{color:var(--amb2)} pre .s{color:#9ece6a}
   .step{display:grid;grid-template-columns:46px 1fr;gap:16px;margin-bottom:26px}
-  .step .b{width:46px;height:46px;border-radius:12px;background:var(--amb);color:#1a1206;font-family:Sora;font-weight:800;font-size:1.25rem;display:flex;align-items:center;justify-content:center}
+  .step .b{width:46px;height:46px;border-radius:12px;background:var(--amb);color:#0a0a14;font-family:Sora;font-weight:800;font-size:1.25rem;display:flex;align-items:center;justify-content:center}
   .step h3{font-size:1.12rem;margin-bottom:.3em}
   .step p{color:var(--mut);margin:.2em 0 .7em}
   .ex{display:grid;grid-template-columns:1fr 1fr;gap:18px}
@@ -97,9 +98,7 @@
   <a class="brand" href="#top"><span class="emoji">📣</span> inemapromover</a>
   <span class="sep">|</span>
   <span class="clubpro">
-    <a class="inema" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a>
-    <span class="sep">-</span>
-    <a class="pro" href="https://inema.pro" target="_blank" rel="noopener">PRO</a>
+    <a class="arckhe" href="https://arckhe" target="_blank" rel="noopener">ARCKHÉ AI</a>
   </span>
   <div class="links">
     <a class="sec" href="#oque">O que é</a>
@@ -109,7 +108,7 @@
     <a class="sec" href="#dicas">Dicas</a>
     <a class="sec" href="#roadmap">Roadmap</a>
     <button class="tgl" id="themeToggle" aria-label="Alternar tema" title="Alternar tema">🌙</button>
-    <a class="btn" href="https://github.com/inematds/inemapromover" target="_blank" rel="noopener">GitHub</a>
+    <a class="btn" href="https://github.com/linnoff88-dev/arckhe-promover" target="_blank" rel="noopener">GitHub</a>
   </div>
 </div></nav>
 
@@ -117,12 +116,12 @@
   <div class="glow"></div>
   <div class="wrap">
     <div>
-      <span class="chip">Pipeline de divulgação · INEMA.club</span>
+      <span class="chip">Pipeline de divulgação · ARCKHÉ AI</span>
       <h1>Um assunto vira <span class="amb">reels</span> pra 11 públicos, sozinho.</h1>
       <p class="lead">Texto → avatar HeyGen → reel vertical com capa de impacto → canal do YouTube certo. Um pipeline de 4 fases, cada uma com sua skill, rodando sobre Claude Code.</p>
       <div class="cta">
         <a class="btn" href="#guia">Começar o guia</a>
-        <a class="btn ghost" href="https://github.com/inematds/inemapromover" target="_blank" rel="noopener">Ver no GitHub</a>
+        <a class="btn ghost" href="https://github.com/linnoff88-dev/arckhe-promover" target="_blank" rel="noopener">Ver no GitHub</a>
       </div>
     </div>
     <figure><img src="assets/hero.png" alt="Capa do projeto inemapromover"></figure>
@@ -135,7 +134,7 @@
   <p class="sub">Um assunto entra de um lado; do outro saem reels verticais prontos, um por público, cada um com gancho e tom próprios — e a publicação no canal certo é automática.</p>
   <div class="grid g3">
     <div class="card"><h3>📣 Um assunto, 11 públicos</h3><p>Cada assunto gera 3 versões de roteiro por público (pessoa comum, jovens, profissionais, mulheres, empreendedores, técnicos, 40+, 60+, educadores, criadores, recolocação) — cada um com seu próprio gatilho e promessa.</p></div>
-    <div class="card"><h3>🧑‍🎤 Avatar real, sem gravar</h3><p>O roteiro vira fala de avatar no HeyGen (Nei Maldaner / INEMA TIME), sempre pelo navegador, sem gastar créditos de API à toa.</p></div>
+    <div class="card"><h3>🧑‍🎤 Avatar real, sem gravar</h3><p>O roteiro vira fala de avatar no HeyGen (Nei Maldaner / ARCKHÉ AI TIME), sempre pelo navegador, sem gastar créditos de API à toa.</p></div>
     <div class="card"><h3>🎬 Reel pronto pro canal certo</h3><p>Cada avatar é empilhado num reel 9:16 com capa de impacto e enfileirado direto no canal YouTube do público correspondente — a publicação acontece sozinha.</p></div>
   </div>
 </div></section>
@@ -182,7 +181,7 @@ inemapromover/output/&lt;assunto&gt;/avatares/&lt;titulo&gt;.mp4
     <div class="card"><h3>🎭 HeyGen (estúdio web)</h3><p>Gera o vídeo de avatar falando o roteiro da fase 1 — <code>app.heygen.com</code>, sessão logada.</p></div>
     <div class="card"><h3>🤖 inemaccvbot</h3><p>Bot de Telegram — o comando <code>/promoclub</code> orquestra o pipeline inteiro: fase 1 → fase 2 automática → watcher → fase 3.</p></div>
     <div class="card"><h3>⚙️ mkivideos</h3><p>Daemon/fila que efetivamente monta e renderiza os reels — dashboard nas portas <code>:3142</code>/<code>:3143</code>.</p></div>
-    <div class="card"><h3>🎬 skill reel-edita-inema</h3><p>Motor de composição usado pelo mkivideos no modo "capa de impacto" (topo/meio/base + legenda + CTA).</p></div>
+    <div class="card"><h3>🎬 skill reel-edita-arckhe</h3><p>Motor de composição usado pelo mkivideos no modo "capa de impacto" (topo/meio/base + legenda + CTA).</p></div>
     <div class="card"><h3>📺 yt-pub-livesN</h3><p>Um pipeline por público (N = 21 a 31) que publica o reel pronto no canal YouTube correspondente.</p></div>
     <div class="card"><h3>🔑 .env do HeyGen</h3><p>Chave da API usada só na fase 2.5 (download sem custo) — fica fora deste repo, lida via <code>HEYGEN_ENV_PATH</code>.</p></div>
     <div class="card"><h3>🪟 wmctrl</h3><p>Foca a janela do Chromium sozinho antes da fase 2 — sem isso a aba do HeyGen fica <code>hidden</code> e trava.</p></div>
@@ -196,7 +195,7 @@ inemapromover/output/&lt;assunto&gt;/avatares/&lt;titulo&gt;.mp4
   <div class="grid g3">
     <div class="card"><h3>1 · Navegador (Claude Code)</h3><p>Em Linux/ARM64 com Chromium via snap, a extensão só é reconhecida iniciando com a flag <code>--chrome</code>.</p><pre><span class="c"># obrigatório nesta configuração</span>
 <span class="k">claude --chrome</span></pre></div>
-    <div class="card"><h3>2 · Conta HeyGen</h3><p>Logada no navegador da extensão, com avatar "Nei Maldaner", voz "INEMA TIME" e motor <b>Avatar III</b> (o único ilimitado na assinatura).</p></div>
+    <div class="card"><h3>2 · Conta HeyGen</h3><p>Logada no navegador da extensão, com avatar "Nei Maldaner", voz "ARCKHÉ AI TIME" e motor <b>Avatar III</b> (o único ilimitado na assinatura).</p></div>
     <div class="card"><h3>3 · Bot de edição no ar</h3><p>Confirmar que os workers do mkivideos estão de pé e a fila responde antes de enfileirar.</p><pre><span class="c"># conferir workers</span>
 <span class="k">pgrep -af</span> <span class="s">'dist/cli.js run'</span>
 <span class="c"># ping na fila</span>
@@ -253,7 +252,7 @@ inemapromover/output/&lt;assunto&gt;/avatares/&lt;titulo&gt;.mp4
   <div class="grid g3">
     <div class="card"><h3>🌐 Navegador é o elo mais frágil</h3><p>Sem <code>claude --chrome</code> a extensão não conecta. Abas "invisíveis" ou screenshots em branco geralmente são outro navegador pareado — use <code>list_connected_browsers</code> + <code>select_browser</code>.</p></div>
     <div class="card"><h3>📎 Manifesto na pasta certa</h3><p>Chromium via snap só lê <code>~/snap/chromium/common/chromium/NativeMessagingHosts/</code> — se a extensão nunca conectar, copiar o manifesto do Claude Code pra lá.</p></div>
-    <div class="card"><h3>🎭 Confira os defaults do editor</h3><p>Já abriu com avatar "Annie" / motor Avatar IV (Premium!) em vez do padrão do estúdio. Sempre trocar para o look do público / INEMA TIME / Avatar III antes de gerar.</p></div>
+    <div class="card"><h3>🎭 Confira os defaults do editor</h3><p>Já abriu com avatar "Annie" / motor Avatar IV (Premium!) em vez do padrão do estúdio. Sempre trocar para o look do público / ARCKHÉ AI TIME / Avatar III antes de gerar.</p></div>
     <div class="card"><h3>🪟 Foco da aba é automático</h3><p>A fase 2 exige a janela do Chromium visível (tiptap do HeyGen não sincroniza numa aba <code>hidden</code>) — o bot resolve sozinho com <code>wmctrl -a Chromium</code> antes de cada render.</p></div>
     <div class="card"><h3>🔌 RDP desconectado ≠ nada rodando</h3><p>Fechar o cliente RDP sem logout não mata o Xorg/Chromium — a sessão fica só "desconectada", em pé.</p></div>
     <div class="card"><h3>🕵️ Verificação real, não confiança cega</h3><p>O subagente já reportou sucesso sem ter gerado nada (falso positivo visto em produção) — por isso a fase 2 sempre confere na API do HeyGen antes de declarar "concluído".</p></div>
@@ -269,7 +268,7 @@ inemapromover/output/&lt;assunto&gt;/avatares/&lt;titulo&gt;.mp4
   <p class="sub">Fases validadas ponta a ponta em produção e pendências conhecidas.</p>
   <div class="phase"><div class="tag">Fase 1-3</div><div class="d"><strong>Pipeline validado ponta a ponta</strong><span>Textos → avatar → download → reel enfileirado, testado com assunto real em produção.</span></div></div>
   <div class="phase"><div class="tag">Fase 4</div><div class="d"><strong>Publicação automática</strong><span>Depende dos pipelines yt-pub-livesN de cada público, configurados fora deste repo.</span></div></div>
-  <div class="phase"><div class="tag">Futuro</div><div class="d"><strong>Look por público</strong><span>Hoje o avatar usa um look único ("Nei Maldaner" / "INEMA TIME"); variar o look por público é evolução planejada.</span></div></div>
+  <div class="phase"><div class="tag">Futuro</div><div class="d"><strong>Look por público</strong><span>Hoje o avatar usa um look único ("Nei Maldaner" / "ARCKHÉ AI TIME"); variar o look por público é evolução planejada.</span></div></div>
   <div class="phase"><div class="tag">Futuro</div><div class="d"><strong>Capa de impacto</strong><span>Refinar a sintaxe da instrução "capa impacto" no bot, usando o gatilho do público como headline.</span></div></div>
 </div></section>
 
@@ -277,8 +276,8 @@ inemapromover/output/&lt;assunto&gt;/avatares/&lt;titulo&gt;.mp4
   <div class="wrap">
     <div class="pill">Claude Code</div><div class="pill">HeyGen</div><div class="pill">mkivideos</div>
     <p style="margin-top:18px">inemapromover · pipeline interno de divulgação ·
-      <a href="https://github.com/inematds/inemapromover">inematds/inemapromover</a> ·
-      <a href="https://inema.club">INEMA.CLUB</a></p>
+      <a href="https://github.com/linnoff88-dev/arckhe-promover">linnoff88-dev/inemapromover</a> ·
+      <a href="https://arckhe">ARCKHÉ AI</a></p>
   </div>
 </footer>
 

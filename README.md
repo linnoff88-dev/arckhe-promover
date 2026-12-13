@@ -1,6 +1,6 @@
 # inemapromover
 
-Fábrica de reels de divulgação do **INEMA.club**, segmentados por público:
+Fábrica de reels de divulgação do **ARCKHÉ AI**, segmentados por público:
 **texto → avatar HeyGen → reel empilhado (capa de impacto) → canal YouTube do
 público correspondente.**
 
@@ -11,7 +11,7 @@ como skills do [Claude Code](https://claude.com/product/claude-code) sobre
 serviços que já existem no ambiente do operador (HeyGen, bot de edição,
 canais do YouTube).
 
-📖 Guia de uso publicado: **https://inematds.github.io/inemapromover/guia/**
+📖 Guia de uso publicado: **https://linnoff88-dev.github.io/arckhe-promover/guia/**
 
 ## Sumário
 
@@ -67,7 +67,7 @@ ambiente do operador.
 | **inemaccvbot** | Bot de Telegram; comando `/promoclub` orquestra o pipeline inteiro (fase 1 → fase 2 automática → watcher → fase 3) | `~/projetos/inemaccvbot` |
 | **`wmctrl`** | Foca a janela do Chromium automaticamente antes da fase 2 (sem isso, a aba fica `hidden` e trava) | pacote do sistema (`apt install wmctrl`) |
 | **mkivideos** | Daemon/fila que efetivamente monta e renderiza os reels | `~/projetos/mkivideos`, dashboard `:3142`/`:3143` |
-| **skill `reel-edita-inema`** | Motor de composição do reel (modo "capa de impacto") usado pelo mkivideos | `~/.claude/skills/reel-edita-inema` |
+| **skill `reel-edita-arckhe`** | Motor de composição do reel (modo "capa de impacto") usado pelo mkivideos | `~/.claude/skills/reel-edita-arckhe` |
 | **yt-pub-livesN** (N = 21–31) | Um pipeline por público que publica o reel no canal YouTube correspondente | `~/projetos/yt-pub-lives21` … `31` |
 
 ## Instalação / pré-requisitos
@@ -85,7 +85,7 @@ skills (markdown) + um script Node standalone. O que precisa estar pronto
    em [`docs/setup-linux-navegador.md`](docs/setup-linux-navegador.md).
 
 2. **Conta HeyGen logada** no navegador usado pela extensão, com o avatar
-   **"Nei Maldaner"**, voz **"INEMA TIME"** e motor **Avatar III** (o único
+   **"Nei Maldaner"**, voz **"ARCKHÉ AI TIME"** e motor **Avatar III** (o único
    ilimitado na assinatura — Avatar IV/V são Premium e cobram por render).
 
 3. **`inemaccvbot` + `mkivideos` no ar** (o worker que efetivamente monta o
@@ -174,7 +174,7 @@ Use a skill inemaclub-reel para o assunto "<slug>"
 Sintaxe direta na fila (o que o bot faz por trás):
 ```bash
 cd ~/projetos/mkivideos && node dist/cli.js add reel \
-  "<path-do-avatar>.mp4 | capa impacto | headline-gancho: <GATILHO> | palavra-chave âmbar: <X> | CTA fixo: Saiba mais no inema.club" \
+  "<path-do-avatar>.mp4 | capa impacto | headline-gancho: <GATILHO> | palavra-chave âmbar: <X> | CTA fixo: Saiba mais no arckhe" \
   --pasta ~/projetos/yt-pub-lives<N>/imports/videos
 ```
 
@@ -257,8 +257,8 @@ renderizam:
 > sequência (jobs #120–124) depois de um restart manual via `nohup` — corrigido
 > voltando ao restart via systemd; os 5 arquivos foram recuperados e copiados na mão
 > (estavam intactos, só não tinham sido entregues). Detalhes técnicos completos nos
-> READMEs de [`mkivideos`](https://github.com/inematds/mkivideos#readme) e
-> [`inemaccvbot`](https://github.com/inematds/inemaccvbot#readme) (seção 7.1).
+> READMEs de [`mkivideos`](https://github.com/linnoff88-dev/mkivideos#readme) e
+> [`inemaccvbot`](https://github.com/linnoff88-dev/inemaccvbot#readme) (seção 7.1).
 
 ## Dicas e pontos de atenção
 
@@ -279,7 +279,7 @@ renderizam:
 - **Confira os defaults do editor HeyGen a cada navegador novo.** Já
   aconteceu de abrir com avatar "Annie" / voz "Annie - Lifelike" / motor
   Avatar IV (Premium!) em vez do padrão do estúdio — sempre trocar para o
-  look do público (tabela da skill) / INEMA TIME / Avatar III antes de gerar.
+  look do público (tabela da skill) / ARCKHÉ AI TIME / Avatar III antes de gerar.
 - **Renders de avatar têm custo/tempo** — a fase 2 nunca gera as 3 versões
   de um público de uma vez sem pedido explícito, e nunca usa a rota API
   (só a rota navegador, sem custo por estar na assinatura).
@@ -342,7 +342,7 @@ Regras duras).
 - **Posicionamento de marca**: sempre "uma das plataformas gratuitas de
   formação prática em IA mais completas do Brasil" — nunca "a única".
   Frase-mãe: *"Não importa sua idade ou profissão. Existe uma trilha de IA
-  para você no INEMA.club."*
+  para você no ARCKHÉ AI."*
 
 ## Roadmap
 

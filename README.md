@@ -1,4 +1,6 @@
 # inemapromover
+[![ARCKHÉ AI](capa/capa.png)](https://linnoff88-dev.github.io/arckhe-promover/)
+
 
 Fábrica de reels de divulgação do **ARCKHÉ AI**, segmentados por público:
 **texto → avatar HeyGen → reel empilhado (capa de impacto) → canal YouTube do
@@ -257,8 +259,8 @@ renderizam:
 > sequência (jobs #120–124) depois de um restart manual via `nohup` — corrigido
 > voltando ao restart via systemd; os 5 arquivos foram recuperados e copiados na mão
 > (estavam intactos, só não tinham sido entregues). Detalhes técnicos completos nos
-> READMEs de [`mkivideos`](https://github.com/linnoff88-dev/mkivideos#readme) e
-> [`inemaccvbot`](https://github.com/linnoff88-dev/inemaccvbot#readme) (seção 7.1).
+> READMEs de [`mkivideos`](https://github.com/linnoff88-dev/arckhe-mkivideos/#readme) e
+> [`inemaccvbot`](https://github.com/linnoff88-dev/arckhe-ccvbot/#readme) (seção 7.1).
 
 ## Dicas e pontos de atenção
 

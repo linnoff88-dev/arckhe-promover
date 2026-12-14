@@ -97,7 +97,7 @@ usuário** e **sem gastar créditos de API** (rota navegador/assinatura apenas).
   Já matamos um run por pular essa checagem.
 - State files (`state/*.json`): renomear com sufixo `.bak-*`, nunca apagar.
 - Git: autor `linnoff88-dev <linnoff88-dev@gmail.com>`; commitar mudanças de skill/doc
-  nos DOIS repos (`inemaclubpromover` operacional + `inemapromover` holder,
+  nos DOIS repos (`inemaclubpromover` operacional + `arckhe-promover` holder,
   sem IDs); código do bot no `inemaccvbot`.
 - Perguntas ao usuário só em texto livre (nunca menu interativo), e apenas se
   genuinamente bloqueado.

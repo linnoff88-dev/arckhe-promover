@@ -1,4 +1,4 @@
-# inemapromover
+# ARCKHÉ AI Promover
 [![ARCKHÉ AI](capa/capa.png)](https://linnoff88-dev.github.io/arckhe-promover/)
 
 
@@ -30,7 +30,7 @@ canais do YouTube).
 
 ## Visão geral
 
-O `inemapromover` não é um app com interface própria — é um **pipeline
+O `arckhe-promover` não é um app com interface própria — é um **pipeline
 orquestrado por skills do Claude Code**, cada fase acionada como um pedido em
 linguagem natural (ou o comando de skill correspondente) numa sessão do
 Claude Code. Cada fase lê a saída da fase anterior e grava a sua própria,
@@ -208,7 +208,7 @@ capa de impacto na fase 3) está na tabela completa da skill
 ## Estrutura de pastas
 
 ```
-inemapromover/
+ARCKHÉ AI Promover/
 ├── CLAUDE.md              # documentação canônica do pipeline (para o Claude Code)
 ├── README.md              # este arquivo
 ├── .claude/skills/        # as 4 skills do pipeline (fases 1, 2, 2.5, 3)
@@ -236,7 +236,7 @@ renderizam:
    gerado em: HeyGen "Meus Projetos" (nuvem, título <assunto>-<publico>-v<versão>)
         │
         ▼ fase 2.5 (heygen-download-nei / watcher automático do inemaccvbot)
-   baixado em: inemapromover/output/<assunto>/avatares/<titulo>.mp4
+   baixado em: ARCKHÉ AI Promover/output/<assunto>/avatares/<titulo>.mp4
 
 2. REEL (fase 3, mkivideos)
    renderizado em: ~/projetos/mkivideos/renders/mkivideo-<jobId>-16.mp4

@@ -1,4 +1,4 @@
-# inemapromover
+# ARCKHÉ AI Promover
 
 Fábrica de reels de divulgação do **ARCKHÉ AI** segmentados por público:
 texto → avatar HeyGen → reel empilhado (capa de impacto) → canal YouTube do público.
@@ -8,7 +8,7 @@ renders.md, skills). Não usar `~/projetos/output` aqui.
 
 ## Git
 
-Repo **privado** `linnoff88-dev/inemapromover`. Autor/committer:
+Repo **privado** `linnoff88-dev/arckhe-promover`. Autor/committer:
 `linnoff88-dev <linnoff88-dev@gmail.com>`. `output/` e `state/` ficam fora do git
 (.gitignore) — vídeos são grandes/regeneráveis e o estado de execução é dado
 de runtime (IDs de chat, jobs em andamento); o rastro fica nos `renders.md`.

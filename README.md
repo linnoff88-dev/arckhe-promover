@@ -1,5 +1,5 @@
 # ARCKHÉ AI Promover
-[![ARCKHÉ AI](capa/capa.png)](https://linnoff88-dev.github.io/arckhe-promover/)
+[![ARCKHÉ AI](capa/capa.png)](https://linnoff88-dev.github.io/arckhe-promover/guia/)
 
 
 Fábrica de reels de divulgação do **ARCKHÉ AI**, segmentados por público:
